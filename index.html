@@ -1,0 +1,231 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>The Fit Store – Invoice Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Creepster&family=Poppins:wght@300;400;500;600;700;800;900&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+ 
+  <!-- ═══════════════════════════════════════ APP SHELL ═══════════════════════════════════════ -->
+  <div class="app-shell">
+ 
+    <!-- ════════════ LEFT: FORM PANEL ════════════ -->
+    <aside class="form-panel" id="formPanel">
+      <div class="form-panel__inner">
+ 
+        <div class="form-brand">
+          <img src="IMG_3752.PNG" alt="The Fit Store" class="form-brand__icon">
+          <span class="form-brand__name">Invoice<span>Builder</span></span>
+        </div>
+        <p class="form-brand__sub">The Fit Store · Professional Invoicing</p>
+ 
+        <div class="form-section">
+          <h3 class="form-section__title">Customer Details</h3>
+          <div class="field-group">
+            <label>Customer Name</label>
+            <input type="text" id="customerName" placeholder="e.g. John Adebayo" />
+          </div>
+          <div class="field-group">
+            <label>Contact Number</label>
+            <input type="tel" id="customerPhone" placeholder="e.g. +234 800 000 0000" />
+          </div>
+          <div class="field-group">
+            <label>Invoice Number</label>
+            <input type="text" id="invoiceNumber" placeholder="e.g. TFS-0042" />
+          </div>
+        </div>
+ 
+        <div class="form-section">
+          <h3 class="form-section__title">Order Items</h3>
+          <div id="itemsContainer"></div>
+          <button class="btn btn--add" onclick="addItem()">
+            <span>+</span> Add Item
+          </button>
+        </div>
+ 
+        <div class="form-section">
+          <h3 class="form-section__title">Charges</h3>
+          <div class="field-group">
+            <label>Delivery Fee (₦)</label>
+            <input type="number" id="deliveryFee" placeholder="0" min="0" oninput="updatePreview()" />
+          </div>
+          <div class="field-group">
+            <label>Payment Method</label>
+            <select id="paymentMethod" onchange="updatePreview()">
+              <option value="Bank Transfer">Bank Transfer</option>
+              <option value="Cash">Cash</option>
+            </select>
+          </div>
+        </div>
+ 
+        <button class="btn btn--download no-print" onclick="printInvoice()">
+          ⬇ Download / Print Invoice
+        </button>
+ 
+      </div>
+    </aside>
+ 
+    <!-- ════════════ RIGHT: INVOICE PREVIEW ════════════ -->
+    <main class="preview-panel">
+      <div class="preview-scroll">
+        <div class="invoice-a4" id="invoicePreview">
+ 
+          <!-- ── WATERMARK ── -->
+          <div class="invoice__watermark">TFS</div>
+ 
+          <!-- ══════════════════════════ HEADER ══════════════════════════ -->
+          <header class="inv-header">
+            <div class="inv-header__left">
+              <div class="inv-header__logo">
+                <img src="IMG_3752.PNG" alt="The Fit Store Logo" onerror="this.style.display='none'; this.nextElementSibling.style.display='flex';" />
+                <div class="inv-header__logo-fallback" style="display:none;">
+                  <span>TFS</span>
+                </div>
+              </div>
+              <div class="inv-header__brand">
+                <div class="inv-header__brand-name">THE FIT STORE</div>
+                <div class="inv-header__brand-tagline">PREMIUM SUPPLEMENTS &amp; FITNESS</div>
+              </div>
+            </div>
+ 
+            <div class="inv-header__right">
+              <div class="inv-title-block">
+                <div class="inv-title">INVOICE</div>
+                <div class="inv-header__meta">
+                  <div class="inv-meta-row">
+                    <span class="inv-meta-label">Invoice No.</span>
+                    <span class="inv-meta-val" id="prev-invoiceNo">TFS-0001</span>
+                  </div>
+                  <div class="inv-meta-row">
+                    <span class="inv-meta-label">Date</span>
+                    <span class="inv-meta-val" id="prev-date">—</span>
+                  </div>
+                  <div class="inv-meta-row">
+                    <span class="inv-meta-label">Payment</span>
+                    <span class="inv-meta-val" id="prev-payment">Bank Transfer</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+ 
+            <div class="inv-header__red-accent"></div>
+          </header>
+ 
+          <!-- ══════════════════════════ BILL TO STRIP ══════════════════════════ -->
+          <div class="inv-bill-strip">
+            <div class="inv-bill-strip__label">BILLED TO</div>
+            <div class="inv-bill-strip__name" id="prev-customerName">Customer Name</div>
+            <div class="inv-bill-strip__phone" id="prev-customerPhone">—</div>
+            <div class="inv-bill-strip__addresses">
+              <div class="inv-address">
+                <span class="inv-address__city">Lagos:</span> HFP Eastline Complex, Ajah (B4, Shop 316)
+              </div>
+              <div class="inv-address">
+                <span class="inv-address__city">Abuja:</span> 11a Mubende Street, Wuse Zone 2
+              </div>
+            </div>
+          </div>
+ 
+          <!-- ══════════════════════════ ITEMS TABLE ══════════════════════════ -->
+          <div class="inv-table-wrap">
+            <table class="inv-table" id="prev-table">
+              <thead>
+                <tr>
+                  <th class="col-no">#</th>
+                  <th class="col-desc">Item Description</th>
+                  <th class="col-qty">Qty</th>
+                  <th class="col-price">Unit Price</th>
+                  <th class="col-amount">Amount</th>
+                </tr>
+              </thead>
+              <tbody id="prev-tableBody">
+                <tr class="empty-row">
+                  <td colspan="5">Add items using the form on the left</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+ 
+          <!-- ══════════════════════════ TOTALS ROW ══════════════════════════ -->
+          <div class="inv-totals-row">
+ 
+            <div class="inv-totals-row__left">
+              <!-- payment note -->
+              <div class="inv-payment-box">
+                <div class="inv-payment-box__label">PAYMENT METHOD</div>
+                <div class="inv-payment-box__val" id="prev-paymentBox">Bank Transfer</div>
+                <div class="inv-payment-box__note">Payment due upon receipt of invoice.</div>
+              </div>
+            </div>
+ 
+            <div class="inv-totals-row__right">
+              <div class="inv-totals">
+                <div class="inv-totals__row">
+                  <span class="inv-totals__label">Subtotal</span>
+                  <span class="inv-totals__val" id="prev-subtotal">₦0</span>
+                </div>
+                <div class="inv-totals__row">
+                  <span class="inv-totals__label">Delivery Fee</span>
+                  <span class="inv-totals__val" id="prev-delivery">₦0</span>
+                </div>
+                <div class="inv-totals__divider"></div>
+                <div class="inv-totals__grand">
+                  <span class="inv-totals__grand-label">GRAND TOTAL</span>
+                  <span class="inv-totals__grand-val" id="prev-total">₦0</span>
+                </div>
+              </div>
+            </div>
+ 
+          </div>
+ 
+          <!-- ══════════════════════════ FOOTER ══════════════════════════ -->
+          <footer class="inv-footer">
+            <div class="inv-footer__left">
+              <div class="inv-footer__thank">Thank you for your purchase!</div>
+              <div class="inv-footer__contacts">
+                <span class="inv-footer__item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><rect x="2" y="2" width="20" height="20" rx="5"/><path d="M16 11.37A4 4 0 1 1 12.63 8 4 4 0 0 1 16 11.37z"/><line x1="17.5" y1="6.5" x2="17.51" y2="6.5"/></svg>
+                  @thefitstore.ng
+                </span>
+                <span class="inv-footer__item">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 16.92v3a2 2 0 0 1-2.18 2A19.79 19.79 0 0 1 2.09 5.18 2 2 0 0 1 4.11 3h3a2 2 0 0 1 2 1.72 12.84 12.84 0 0 0 .7 2.81 2 2 0 0 1-.45 2.11L8.09 10a16 16 0 0 0 5.91 5.91l1.27-1.27a2 2 0 0 1 2.11-.45 12.84 12.84 0 0 0 2.81.7A2 2 0 0 1 22 16.92z"/></svg>
+                  +234 805 437 2352
+                </span>
+              </div>
+              <div class="inv-footer__offices">
+                <span>Lagos: HFP Eastline Complex, Ajah (B4, Shop 316)</span>
+                <span>Abuja: 11a Mubende Street, Wuse Zone 2</span>
+              </div>
+            </div>
+ 
+            <div class="inv-footer__right">
+              <div class="inv-qr-box">
+                <div class="inv-qr-box__inner">
+                  <div class="inv-qr-placeholder">
+                    <div class="qr-grid">
+                      <div></div><div></div><div></div>
+                      <div></div><div></div><div></div>
+                      <div></div><div></div><div></div>
+                    </div>
+                    <span>QR CODE</span>
+                  </div>
+                </div>
+              </div>
+            </div>
+ 
+            <div class="inv-footer__red-bar"></div>
+          </footer>
+ 
+        </div><!-- /.invoice-a4 -->
+      </div><!-- /.preview-scroll -->
+    </main>
+ 
+  </div><!-- /.app-shell -->
+ 
+  <script src="script.js"></script>
+</body>
